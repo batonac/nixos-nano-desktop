@@ -101,7 +101,7 @@ in
   # implemented over pure ALSA, no daemon. Firefox is the one app here
   # with no ALSA fallback — Mozilla dropped ALSA output in 2017, which
   # is pressureaudio's whole reason to exist. Every other PulseAudio
-  # client in the set (mpv/Celluloid, libcanberra, …) falls back to
+  # client in the set (mpv, libcanberra, …) falls back to
   # ALSA on its own once no server answers, so they need no override.
   #
   # This is deliberately scoped to the Firefox *wrapper* rather than a

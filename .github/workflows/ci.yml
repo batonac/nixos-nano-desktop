@@ -7,7 +7,7 @@
 # `nix flake update` + `nixos-rebuild switch` on a daily timer, and this
 # configuration forces a handful of derivations to be built locally on every
 # nixpkgs bump: the trimmed linux-firmware copy (hardware.nix), the patched
-# sfwbar (desktop.nix), yt-dlp with its quickjs runtime and the Firefox
+# sfwbar (desktop.nix), the Firefox
 # wrappers (applications.nix, audio.nix), the settings app, and the dozen
 # nano-* helper derivations — plus the NixOS system derivations themselves,
 # which are on no cache anywhere. On the hardware this targets, with

@@ -831,38 +831,11 @@ let
 in
 {
   # ── Overlays ────────────────────────────────────────────────
-  # Celluloid resolves stream URLs through yt-dlp, and yt-dlp needs a
-  # JavaScript runtime for full YouTube support (its nsig challenges).
-  # nixpkgs points that at Deno, which is 255 MB unpacked — the third
-  # largest thing in this system's closure, behind LibreOffice and the
-  # kernel firmware, for what is a sandboxed JS interpreter run for a
-  # fraction of a second per URL. quickjs-ng does the same job in about
-  # 1 MB, and yt-dlp supports it directly.
-  #
-  # It takes both halves below, because nixpkgs' `jsRuntime` argument
-  # and yt-dlp's own runtime selection are not the same switch:
-  #
-  #   • javascriptSupport = false drops the postPatch that hardcodes a
-  #     store path into yt-dlp's *Deno* runtime class. That is all it
-  #     does (see the nixpkgs expression) — it is what removes the Deno
-  #     reference, not a decision to go without JavaScript.
-  #   • --js-runtimes is what actually enables a runtime, and it
-  #     defaults to ["deno"] alone. Its RUNTIME:PATH form names quickjs
-  #     and hands it the binary directly, so nothing needs to be on
-  #     PATH and nothing is searched for at runtime.
-  #
-  # Overriding jsRuntime instead would leave the Deno class pointing at
-  # a qjs binary it then probes with `--version` and rejects — the same
-  # end state, reached by a confusing route.
-  #
-  # Cheap to carry, unlike the ffmpeg case next door: yt-dlp is a pure
-  # Python build, so this rebuilds it and Celluloid's wrapper in
-  # seconds and leaves the rest of the closure on the binary cache.
   nixpkgs.overlays = [
     (final: prev: {
       # ── One ffmpeg fewer ──────────────────────────────────────
       # The system carried three: ffmpeg (mpv, alsa-plugins),
-      # ffmpeg-headless (pipewire, gst-libav, chromaprint, yt-dlp) and
+      # ffmpeg-headless (pipewire, gst-libav, chromaprint) and
       # a third build for Firefox alone, because that is what nixpkgs'
       # wrapper happens to name.
       #
@@ -898,15 +871,6 @@ in
         ffmpeg_9 = final.ffmpeg-headless;
         ffmpeg_8 = final."ffmpeg_8-headless";
       };
-
-      yt-dlp = (prev.yt-dlp.override { javascriptSupport = false; }).overrideAttrs (old: {
-        makeWrapperArgs = (old.makeWrapperArgs or [ ]) ++ [
-          "--add-flags"
-          "--js-runtimes"
-          "--add-flags"
-          "quickjs:${lib.getExe final.quickjs-ng}"
-        ];
-      });
     })
   ];
 
@@ -935,7 +899,7 @@ in
       # nothing else, and the one the rest of the desktop already pays
       # for — it is libadwaita, so it inherits the dark theme with no
       # configuration, and it adds four store paths (~8 MB) on top of
-      # the GTK4 stack Celluloid and Papers already bring.
+      # the GTK4 stack Clapper and Papers already bring.
       #
       # It also lands in the right place in the menu, which is the point.
       # Its Categories are GNOME;GTK;Utility;TextEditor, so it appears
@@ -950,7 +914,10 @@ in
       file
 
       # ── Media / images / documents ──
-      celluloid
+      clapper
+      # mpv for what Clapper cannot do: DVD playback (dvd:// and disc
+      # menus via libdvdnav), associated with video DVDs below.
+      mpv
       image-roll
       # Papers is GNOME's document viewer (the GTK4/libadwaita successor
       # to Evince, which is no longer maintained). It reads PDF, DjVu,
@@ -1216,33 +1183,36 @@ in
       "image/avif" = "com.github.weclaw1.ImageRoll.desktop";
       "image/heif" = "com.github.weclaw1.ImageRoll.desktop";
       "image/jxl" = "com.github.weclaw1.ImageRoll.desktop";
-      # Audio → celluloid
-      "audio/mpeg" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/mp3" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/ogg" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/x-ogg" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/vorbis" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/flac" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/x-flac" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/wav" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/x-wav" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/aac" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/mp4" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/x-m4a" = "io.github.celluloid_player.Celluloid.desktop";
-      "audio/opus" = "io.github.celluloid_player.Celluloid.desktop";
-      # Video → celluloid
-      "video/mp4" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-matroska" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/webm" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/ogg" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/mpeg" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/quicktime" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-msvideo" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-flv" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-ms-wmv" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/3gpp" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/3gpp2" = "io.github.celluloid_player.Celluloid.desktop";
-      "video/x-ogm+ogg" = "io.github.celluloid_player.Celluloid.desktop";
+      # Audio → clapper
+      "audio/mpeg" = "com.github.rafostar.Clapper.desktop";
+      "audio/mp3" = "com.github.rafostar.Clapper.desktop";
+      "audio/ogg" = "com.github.rafostar.Clapper.desktop";
+      "audio/x-ogg" = "com.github.rafostar.Clapper.desktop";
+      "audio/vorbis" = "com.github.rafostar.Clapper.desktop";
+      "audio/flac" = "com.github.rafostar.Clapper.desktop";
+      "audio/x-flac" = "com.github.rafostar.Clapper.desktop";
+      "audio/wav" = "com.github.rafostar.Clapper.desktop";
+      "audio/x-wav" = "com.github.rafostar.Clapper.desktop";
+      "audio/aac" = "com.github.rafostar.Clapper.desktop";
+      "audio/mp4" = "com.github.rafostar.Clapper.desktop";
+      "audio/x-m4a" = "com.github.rafostar.Clapper.desktop";
+      "audio/opus" = "com.github.rafostar.Clapper.desktop";
+      # Video → clapper
+      "video/mp4" = "com.github.rafostar.Clapper.desktop";
+      "video/x-matroska" = "com.github.rafostar.Clapper.desktop";
+      "video/webm" = "com.github.rafostar.Clapper.desktop";
+      "video/ogg" = "com.github.rafostar.Clapper.desktop";
+      "video/mpeg" = "com.github.rafostar.Clapper.desktop";
+      "video/quicktime" = "com.github.rafostar.Clapper.desktop";
+      "video/x-msvideo" = "com.github.rafostar.Clapper.desktop";
+      "video/x-flv" = "com.github.rafostar.Clapper.desktop";
+      "video/x-ms-wmv" = "com.github.rafostar.Clapper.desktop";
+      "video/3gpp" = "com.github.rafostar.Clapper.desktop";
+      "video/3gpp2" = "com.github.rafostar.Clapper.desktop";
+      "video/x-ogm+ogg" = "com.github.rafostar.Clapper.desktop";
+      # DVDs → mpv (Clapper has no DVD support)
+      "x-content/video-dvd" = "mpv.desktop";
+      "x-scheme-handler/dvd" = "mpv.desktop";
       # Documents / comics → Papers
       # No application/epub+zip or application/postscript: Papers has
       # no EPUB or PostScript backend and nothing else here reads

@@ -96,7 +96,7 @@ in
       #
       # Not hypothetical on this system in particular: it forces a
       # handful of local builds by construction (the trimmed
-      # linux-firmware copy in hardware.nix, yt-dlp and the two Firefox
+      # linux-firmware copy in hardware.nix and the two Firefox
       # wrapper rebuilds), and any cache miss on a nixpkgs bump adds
       # more. One derivation at a time, using every core, finishes a
       # queue of small builds at about the same wall clock and never
@@ -135,7 +135,7 @@ in
       # than fetches, and there is more of it than the design intends:
       # the trimmed linux-firmware copy in hardware.nix (the largest, and
       # only when linux-firmware itself moves), the patched sfwbar in
-      # desktop.nix, yt-dlp with its quickjs runtime, the two Firefox
+      # desktop.nix, the two Firefox
       # wrapper rebuilds, the settings app, the dozen nano-* helper
       # derivations, and the NixOS system derivations themselves, which
       # are on no cache anywhere. CI builds the `install` system on

@@ -308,7 +308,7 @@ in
       # Automounts removable media (DVDs, USB sticks, SD cards) when
       # inserted, via udisks2. Without a mounter nothing mounts a disc
       # until the file manager is asked to, and a player's file dialog
-      # (Celluloid's included) only sees mounted volumes under
+      # (Clapper's included) only sees mounted volumes under
       # /run/media/<user>. No tray: mako shows the "mounted" / "removed"
       # notifications, and the panel has no use for another icon.
       udiskie = mkIf config.services.udisks2.enable (

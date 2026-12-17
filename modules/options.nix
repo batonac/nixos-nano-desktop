@@ -479,7 +479,7 @@ in
         vainfo (from libva-utils) is installed with any setting other
         than "none", because "is acceleration actually being used" is
         otherwise unanswerable. Note that Firefox decides separately
-        and per-codec, and mpv/Celluloid need hardware decoding turned
+        and per-codec, and mpv need hardware decoding turned
         on in their own settings.
       '';
     };
@@ -631,7 +631,7 @@ in
         desktop is not one toolkit. Three routes, all from this one
         option:
 
-        - libadwaita apps (the settings app, Text Editor, Celluloid)
+        - libadwaita apps (the settings app, Text Editor, Clapper)
           read it from the locked dconf profile as
           org.gnome.desktop.interface accent-color, the same way they
           take the dark colour scheme. That only works because
@@ -760,7 +760,7 @@ in
           pavucontrol is replaced by amixer/alsamixer and the panel
           volume widget talks to the hardware Master control. Firefox
           (which has no ALSA fallback) is pointed at libpressureaudio
-          via a wrapper-scoped overlay; mpv/Celluloid and other clients
+          via a wrapper-scoped overlay; mpv and other clients
           fall back to ALSA on their own. Only the small Firefox wrapper
           rebuilds — firefox-unwrapped and the pipewire/gstreamer closure
           stay on the binary cache (see the nixpkgs.overlays note in
@@ -784,7 +784,7 @@ in
           (nixos-nano-desktop.cachix.org) in addition to cache.nixos.org.
           It carries only the handful of paths this configuration
           builds that upstream does not have — the trimmed
-          linux-firmware copy, the patched sfwbar, yt-dlp with quickjs,
+          linux-firmware copy, the patched sfwbar,
           the Firefox wrappers, the settings app and the NixOS system
           derivations. About twenty paths, and on this class of machine
           the difference between an upgrade that downloads and one that
@@ -959,7 +959,7 @@ in
           1.5 MB — PyGObject and the application itself. It is written
           in Python against GTK4/libadwaita, and everything else it
           needs is on the machine already: the GTK stack for
-          gnome-text-editor, papers and celluloid, and the interpreter
+          gnome-text-editor, papers and clapper, and the interpreter
           for nixos-rebuild-ng, which system-upgrade runs whether or
           not this is on. Off, what goes is the menu entry, the polkit
           action and that 1.5 MB; the settings file is still there, and
