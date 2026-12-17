@@ -305,6 +305,15 @@ in
       cliphist-store = mkIf cfg.features.clipboardHistory (
         sessionService "Clipboard history watcher (cliphist)" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store"
       );
+      # Automounts removable media (DVDs, USB sticks, SD cards) when
+      # inserted, via udisks2. Without a mounter nothing mounts a disc
+      # until the file manager is asked to, and a player's file dialog
+      # (Celluloid's included) only sees mounted volumes under
+      # /run/media/<user>. No tray: mako shows the "mounted" / "removed"
+      # notifications, and the panel has no use for another icon.
+      udiskie = mkIf config.services.udisks2.enable (
+        sessionService "Removable media automounter (udiskie)" "${pkgs.udiskie}/bin/udiskie --no-tray --automount --notify"
+      );
       # Wire the packaged xdg-user-dirs oneshot (see systemd.packages
       # above) into the session: NixOS ignores packaged [Install]
       # sections, so declare the wants link here. Runs Before=
