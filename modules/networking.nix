@@ -149,7 +149,7 @@ in
     # link (radio wakeups on battery) plus a standing description of
     # the machine to anyone on the network. Flip publish.enable back
     # on for a workstation that other hosts need to find by name.
-    publish.enable = mkDefault false;
+    publish.disable-publishing = mkDefault true;
   };
 
   # No SSH server, and no options to turn one on. This is a
