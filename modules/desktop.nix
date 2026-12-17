@@ -535,18 +535,32 @@ in
       dejavu_fonts
       liberation_ttf
       noto-fonts-color-emoji
-      # PDF "standard 14" fonts that forms leave unembedded. IRS forms draw
-      # their checkboxes in ZapfDingbats (/ZaDb); with enableDefaultPackages
-      # off nothing provides it, fontconfig falls back to Adwaita Sans, and
-      # Poppler (Papers) renders that font's .notdef ("NO GLYPH"). Firefox
-      # is unaffected because pdf.js draws these glyphs itself. urw-base35
-      # ships D050000L plus the fontconfig aliases for ZapfDingbats, Symbol
-      # and the Helvetica/Times/Courier names.
-      # Fixes checkbox rendering in Papers.
-      ghostscript.fonts
     ];
     fontconfig = {
       enable = true;
+      # IRS forms draw checkboxes in ZapfDingbats (/ZaDb) and don't embed it.
+      # With enableDefaultPackages off nothing provides that font, so
+      # fontconfig falls back to Adwaita Sans, which has no dingbats, and
+      # Poppler (Papers) draws .notdef ("NO GLYPH"). Firefox is unaffected:
+      # pdf.js has its own glyph table. DejaVu Sans covers U+2700-27BF, so
+      # alias the PDF names to it instead of shipping another font package.
+      # NixOS installs localConf as a standalone file that the stock
+      # 51-local.conf <include>s, so it must be a complete document: bare
+      # <match> elements are silently dropped as invalid XML.
+      localConf = ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+        <fontconfig>
+          <match target="pattern">
+            <test name="family" qual="any"><string>ZapfDingbats</string></test>
+            <edit name="family" mode="assign" binding="strong"><string>DejaVu Sans</string></edit>
+          </match>
+          <match target="pattern">
+            <test name="family" qual="any"><string>ITC Zapf Dingbats</string></test>
+            <edit name="family" mode="assign" binding="strong"><string>DejaVu Sans</string></edit>
+          </match>
+        </fontconfig>
+      '';
       defaultFonts = {
         sansSerif = [
           "Adwaita Sans"
