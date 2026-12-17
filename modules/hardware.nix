@@ -185,10 +185,8 @@ in
     };
     sane = {
       enable = mkDefault cfg.features.scanning;
-      extraBackends = with pkgs; [
-        sane-airscan
-        sane-backends
-      ];
+      # sane-backends is already included by the module itself.
+      extraBackends = with pkgs; [ sane-airscan ];
     };
     sensor.iio.enable = mkDefault false;
   };
