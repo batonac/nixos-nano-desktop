@@ -27,10 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-install-helper = {
-      # Pinned to the branch carrying `templateSettings` (Avunu/nixos-install-helper#4)
-      # until it merges; then drop the branch from this ref and let Dependabot
-      # move the lock. The guided ISO below does not evaluate without it.
-      url = "github:Avunu/nixos-install-helper/template-settings";
+      url = "github:Avunu/nixos-install-helper";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.disko.follows = "disko";
     };
