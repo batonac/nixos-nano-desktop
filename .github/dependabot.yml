@@ -70,7 +70,7 @@ updates:
     directory: "/"
     schedule:
       interval: "cron"
-      cron: "0 * * * *"
+      cronjob: "0 * * * *"
     open-pull-requests-limit: 3
     groups:
       flake-inputs:
