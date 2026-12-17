@@ -919,6 +919,7 @@ in
       # menus via libdvdnav), associated with video DVDs below.
       mpv
       image-roll
+      gthumb
       # Papers is GNOME's document viewer (the GTK4/libadwaita successor
       # to Evince, which is no longer maintained). It reads PDF, DjVu,
       # TIFF and the comic-book formats, and carries no browser engine.
