@@ -618,9 +618,9 @@ let
   '';
 
   # ── Application entries this desktop owns ───────────────────
-  # Nine .desktop files that packages we do want install alongside what
+  # Eight .desktop files that packages we do want install alongside what
   # we want. Four are hidden, because they only make the application menu
-  # harder to read; five are rewritten to say what the program is rather
+  # harder to read; four are rewritten to say what the program is rather
   # than what it is called. There is no build-time switch for any of
   # them, so both happen after the fact.
   #
@@ -734,25 +734,6 @@ let
             -e 's/^GenericName/Name/' \
             "$1" > "$2"
       }
-
-      # ── Thunar ─────────────────────────────────────────────────
-      # "Thunar File Manager" -> "File Manager": a promotion, off
-      # GenericName=File Manager.
-      #
-      # Deriving matters most here of the five, because this entry is
-      # load-bearing beyond its name: MimeType=inode/directory is what
-      # makes the xdg.mime default below resolve, and Exec's %U is what
-      # lets anything hand it a folder.
-      #
-      # Icon is overridden below: Thunar ships its own colour org.xfce.thunar,
-      # and system-file-manager resolves to MoreWaita's drawing, which is
-      # the icon this desktop wants.
-      entry=${pkgs.thunar}/share/applications/thunar.desktop
-      grep -q '^GenericName=File Manager$' "$entry"
-      promote "$entry" "$out/share/applications/thunar.desktop"
-      sed -i "s/^Icon=.*/Icon=system-file-manager/" "$out/share/applications/thunar.desktop"
-      keywords "$out/share/applications/thunar.desktop" \
-        'thunar;files;folders;browse;'
 
       # ── iwgtk ──────────────────────────────────────────────────
       # Name=iwgtk is a library abbreviation and a toolkit abbreviation,
@@ -926,7 +907,7 @@ in
       gnome-text-editor
 
       # ── File management ──
-      thunar
+      nautilus
       xarchiver
       file
 
@@ -956,9 +937,8 @@ in
       wl-clipboard
       nano-screenshot
 
-      # Four .desktop files hidden from the application menu, and
-      # PCManFM's rewritten — see nanoDesktopEntries above for what and
-      # why.
+      # Four .desktop files hidden from the application menu, and four
+      # rewritten — see nanoDesktopEntries above for what and why.
       nanoDesktopEntries
 
       # ── Volume / brightness ──
@@ -1254,8 +1234,8 @@ in
       "application/x-bzip-compressed-tar" = "xarchiver.desktop";
       "application/x-compressed-tar" = "xarchiver.desktop";
       "application/x-xz" = "xarchiver.desktop";
-      # Directories → Thunar
-      "inode/directory" = "thunar.desktop";
+      # Directories → Files
+      "inode/directory" = "org.gnome.Nautilus.desktop";
     }
     // office.mimeApps;
   };

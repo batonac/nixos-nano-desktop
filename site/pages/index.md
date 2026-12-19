@@ -40,7 +40,7 @@ NixOS Nano Desktop is a full Wayland desktop — browser, office suite, printing
 ::::div{style.maxWidth="var(--max-width)" style.margin="0 auto" style.display="grid" style.gridTemplateColumns="repeat(auto-fit, minmax(min(420px, 100%), 1fr))" style.gap="1rem"}
 ::nd-shot{props.src="/screenshots/desktop.png" props.alt="The empty desktop: a near-black background and a single panel along the bottom with a start button, a clock and a tray." props.caption="The desktop as it boots: labwc, one panel, nothing else running."}
 ::nd-shot{props.src="/screenshots/launcher.png" props.alt="The application launcher open over the desktop, with Firefox matched from a partial search." props.caption="Super+Space: fuzzel, the launcher. Type, Enter."}
-::nd-shot{props.src="/screenshots/terminal-files.png" props.alt="A terminal snapped to the left half of the screen and the file manager to the right." props.caption="foot and Thunar, snapped to halves with Super+Left and Super+Right."}
+::nd-shot{props.src="/screenshots/terminal-files.png" props.alt="A terminal snapped to the left half of the screen and the file manager to the right." props.caption="foot and Files, snapped to halves with Super+Left and Super+Right."}
 ::nd-shot{props.src="/screenshots/firefox.png" props.alt="Firefox open on a page, in the dark theme, on the Wayland desktop." props.caption="Firefox, on Wayland, with hardware video decoding where the chip has it."}
 ::nd-shot{props.src="/screenshots/settings.png" props.alt="The System Settings app: a sidebar of pages and rows of switches and pickers." props.caption="System Settings — every option of the desktop, no terminal required."}
 ::nd-shot{props.src="/screenshots/lock.png" props.alt="The lock screen: a large clock and a password field on a dark background." props.caption="The lock screen is the login screen. What you meet at boot is a password prompt with the session already loading behind it."}
@@ -55,7 +55,7 @@ What you get
 
 :::div{style.display="grid" style.gridTemplateColumns="repeat(auto-fit, minmax(min(260px, 100%), 1fr))" style.gap="0.75rem"}
 ::nd-feature{props.title="Compositor and panel" props.text="labwc, straight to it on tty1 — no display manager. sfwbar along the bottom: app menu with lock and power, search, taskbar, wifi, bluetooth, volume, battery, clock, tray."}
-::nd-feature{props.title="Applications" props.text="Firefox, GNOME Text Editor, Thunar, Xarchiver, Clapper, gThumb, Papers, and LibreOffice or AbiWord + Gnumeric — your call."}
+::nd-feature{props.title="Applications" props.text="Firefox, GNOME Text Editor, Files, Xarchiver, Clapper, gThumb, Papers, and LibreOffice or AbiWord + Gnumeric — your call."}
 ::nd-feature{props.title="Terminal and launcher" props.text="foot and fuzzel. Super+Return and Super+Space. Clipboard history on Super+V, an emoji picker on Super+."}
 ::nd-feature{props.title="Printing, scanning, bluetooth" props.text="CUPS with system-config-printer, SANE with driverless scanning, bluetoothd with blueman. Each behind a feature flag if you would rather not."}
 ::nd-feature{props.title="Networking" props.text="iwd and systemd-networkd — 2.7 MB resident where NetworkManager is 17 — with iwgtk for the odd hidden network. VPNs are declarative."}

@@ -191,7 +191,7 @@ let
             action[ScrollDown] = Exec("${getExe nano-volume} down")
           }'';
   # Pinned quick-launch buttons, spliced into @QUICKLAUNCH_BUTTONS@ in the
-  # bar between the Start button and the search button. Thunar is always
+  # bar between the Start button and the search button. Nautilus is always
   # on the system (modules/applications.nix), so its button is unconditional;
   # LibreOffice and Firefox are each switchable (nanoDesktop.officeSuite,
   # programs.firefox.enable), and a pinned button for something not
@@ -211,7 +211,7 @@ let
         style = "launcher"
         value = "system-file-manager-symbolic"
         tooltip = "File Manager"
-        action = Exec("/run/current-system/sw/bin/thunar")
+        action = Exec("/run/current-system/sw/bin/nautilus")
       }
     ''
     (optionalString (cfg.officeSuite == "libreoffice") ''
