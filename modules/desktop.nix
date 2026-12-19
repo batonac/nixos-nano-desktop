@@ -191,7 +191,7 @@ let
             action[ScrollDown] = Exec("${getExe nano-volume} down")
           }'';
   # Pinned quick-launch buttons, spliced into @QUICKLAUNCH_BUTTONS@ in the
-  # bar between the Start button and the search button. PCManFM is always
+  # bar between the Start button and the search button. Thunar is always
   # on the system (modules/applications.nix), so its button is unconditional;
   # LibreOffice and Firefox are each switchable (nanoDesktop.officeSuite,
   # programs.firefox.enable), and a pinned button for something not
@@ -211,7 +211,7 @@ let
         style = "launcher"
         value = "system-file-manager-symbolic"
         tooltip = "File Manager"
-        action = Exec("/run/current-system/sw/bin/pcmanfm")
+        action = Exec("/run/current-system/sw/bin/thunar")
       }
     ''
     (optionalString (cfg.officeSuite == "libreoffice") ''
@@ -348,16 +348,6 @@ in
       "xdg/foot/foot.ini".text = withAccent ../config/foot/foot.ini;
       # fuzzel launcher (Super+Space + F12/Alt-F2), Adwaita-dark.
       "xdg/fuzzel/fuzzel.ini".text = withAccent ../config/fuzzel/fuzzel.ini;
-      # PCManFM/libfm: point "Open Terminal" and open-in-terminal
-      # actions at foot (libfm defaults to an unset terminal → the
-      # "terminal emulator is not set" error). foot is not in libfm's
-      # terminals.list, so libfm falls back to `foot -e <cmd>`; foot
-      # accepts and ignores -e, so this works for both
-      # bare "Open Terminal" and execute-in-terminal.
-      "xdg/libfm/libfm.conf".text = ''
-        [config]
-        terminal=foot
-      '';
       # mako notifications — Adwaita-dark, GNOME-style. mako only
       # auto-reads ~/.config/mako/config, so the service loads this
       # explicitly with `--config` (see systemd.user.services.mako).

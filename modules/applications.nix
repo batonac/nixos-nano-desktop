@@ -560,6 +560,22 @@ let
       done
     done
 
+    # Names Thunar's sidebar asks for that the loop above cannot derive:
+    # Adwaita draws them only as -symbolic (document-open-recent, user-trash-full
+    # have no plain-name scalable twin), or MoreWaita answers an alias
+    # (folder-home, folder-recent) with its colour art. Each is pointed at the
+    # nearest symbolic drawing, recoloured the same way.
+    for entry in \
+      "document-open-recent:actions/document-open-recent-symbolic.svg" \
+      "folder-recent:actions/document-open-recent-symbolic.svg" \
+      "user-trash-full:places/user-trash-full-symbolic.svg" \
+      "folder-home:places/user-home-symbolic.svg"
+    do
+      art=$(find -L "$adw/symbolic" -path "*/''${entry#*:}" | head -1)
+      [ -n "$art" ] || continue
+      symbolize "$art" "$dst/24x24/places/''${entry%%:*}.svg"
+    done
+
     # ── display-brightness, at a size mako can use ──────────────
     # nano-osd names display-brightness for the brightness keys, and no
     # generation of Adwaita draws it outside symbolic/ — so that OSD came
@@ -719,23 +735,24 @@ let
             "$1" > "$2"
       }
 
-      # ── PCManFM ────────────────────────────────────────────────
-      # Nobody who wants to browse their files looks for PCMan. A
-      # promotion, off GenericName=File Manager in 45 languages.
+      # ── Thunar ─────────────────────────────────────────────────
+      # "Thunar File Manager" -> "File Manager": a promotion, off
+      # GenericName=File Manager.
       #
       # Deriving matters most here of the five, because this entry is
       # load-bearing beyond its name: MimeType=inode/directory is what
       # makes the xdg.mime default below resolve, and Exec's %U is what
       # lets anything hand it a folder.
       #
-      # Icon is deliberately untouched: system-file-manager resolves to
-      # MoreWaita's own drawing, which is already the icon this desktop
-      # wants. There is nothing to override.
-      entry=${pkgs.pcmanfm}/share/applications/pcmanfm.desktop
+      # Icon is overridden below: Thunar ships its own colour org.xfce.thunar,
+      # and system-file-manager resolves to MoreWaita's drawing, which is
+      # the icon this desktop wants.
+      entry=${pkgs.thunar}/share/applications/thunar.desktop
       grep -q '^GenericName=File Manager$' "$entry"
-      promote "$entry" "$out/share/applications/pcmanfm.desktop"
-      keywords "$out/share/applications/pcmanfm.desktop" \
-        'pcmanfm;pcman;files;folders;browse;'
+      promote "$entry" "$out/share/applications/thunar.desktop"
+      sed -i "s/^Icon=.*/Icon=system-file-manager/" "$out/share/applications/thunar.desktop"
+      keywords "$out/share/applications/thunar.desktop" \
+        'thunar;files;folders;browse;'
 
       # ── iwgtk ──────────────────────────────────────────────────
       # Name=iwgtk is a library abbreviation and a toolkit abbreviation,
@@ -909,7 +926,7 @@ in
       gnome-text-editor
 
       # ── File management ──
-      pcmanfm
+      thunar
       xarchiver
       file
 
@@ -918,7 +935,6 @@ in
       # mpv for what Clapper cannot do: DVD playback (dvd:// and disc
       # menus via libdvdnav), associated with video DVDs below.
       mpv
-      image-roll
       gthumb
       # Papers is GNOME's document viewer (the GTK4/libadwaita successor
       # to Evince, which is no longer maintained). It reads PDF, DjVu,
@@ -1170,20 +1186,20 @@ in
       "text/x-python" = "org.gnome.TextEditor.desktop";
       "text/css" = "org.gnome.TextEditor.desktop";
       "text/x-diff" = "org.gnome.TextEditor.desktop";
-      # Images → image-roll
-      "image/png" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/x-png" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/jpeg" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/jpg" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/gif" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/bmp" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/x-bmp" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/svg+xml" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/webp" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/tiff" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/avif" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/heif" = "com.github.weclaw1.ImageRoll.desktop";
-      "image/jxl" = "com.github.weclaw1.ImageRoll.desktop";
+      # Images → gThumb
+      "image/png" = "org.gnome.gthumb.desktop";
+      "image/x-png" = "org.gnome.gthumb.desktop";
+      "image/jpeg" = "org.gnome.gthumb.desktop";
+      "image/jpg" = "org.gnome.gthumb.desktop";
+      "image/gif" = "org.gnome.gthumb.desktop";
+      "image/bmp" = "org.gnome.gthumb.desktop";
+      "image/x-bmp" = "org.gnome.gthumb.desktop";
+      "image/svg+xml" = "org.gnome.gthumb.desktop";
+      "image/webp" = "org.gnome.gthumb.desktop";
+      "image/tiff" = "org.gnome.gthumb.desktop";
+      "image/avif" = "org.gnome.gthumb.desktop";
+      "image/heif" = "org.gnome.gthumb.desktop";
+      "image/jxl" = "org.gnome.gthumb.desktop";
       # Audio → clapper
       "audio/mpeg" = "com.github.rafostar.Clapper.desktop";
       "audio/mp3" = "com.github.rafostar.Clapper.desktop";
@@ -1238,8 +1254,8 @@ in
       "application/x-bzip-compressed-tar" = "xarchiver.desktop";
       "application/x-compressed-tar" = "xarchiver.desktop";
       "application/x-xz" = "xarchiver.desktop";
-      # Directories → PCManFM
-      "inode/directory" = "pcmanfm.desktop";
+      # Directories → Thunar
+      "inode/directory" = "thunar.desktop";
     }
     // office.mimeApps;
   };

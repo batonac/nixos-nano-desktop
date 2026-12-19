@@ -294,9 +294,9 @@ pkgs.testers.runNixOSTest {
           shot("firefox", settle=60)
           user_stop("shot-firefox")
 
-      with subtest("terminal-files.png — pcmanfm and foot, tiled"):
-          user_run("shot-files", "/run/current-system/sw/bin/pcmanfm")
-          machine.wait_until_succeeds("pgrep pcmanfm", timeout=secs(60))
+      with subtest("terminal-files.png — thunar and foot, tiled"):
+          user_run("shot-files", "/run/current-system/sw/bin/thunar")
+          machine.wait_until_succeeds("pgrep thunar", timeout=secs(60))
           machine.sleep(8)
           # labwc's built-in W-Right / W-Left are SnapToEdge; the new window
           # has focus, so this is the file manager on the right half …
