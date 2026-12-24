@@ -8,9 +8,6 @@ with lib;
 let
   cfg = config.nanoDesktop;
 
-  # The `system-upgrade` command the timer below runs. It is also on PATH for
-  # manual runs — modules/applications.nix puts it in systemPackages.
-  systemUpgradeScript = import ../pkgs/system-upgrade.nix { inherit lib pkgs; };
 in
 {
   # ── The nixpkgs source is not worth 201 MB here ─────────────
@@ -36,56 +33,23 @@ in
   #
   # Costs nothing to change — no package moves, only two strings in
   # /etc — which is exactly why it is worth doing.
-  nixpkgs.flake = {
-    setNixPath = mkDefault false;
-    setFlakeRegistry = mkDefault false;
+  nixosCommon.nix = {
+    enable = true;
+    pinNixpkgs = "none";
+    # This project's own cache instead; see "Binary cache" below.
+    caches.nixCommunity = false;
+    # See "Resource guards" below. 40% is ~1.5 GB on the 4 GB machine this was
+    # measured on, comfortably above the 944 MB a large fetch peaked at.
+    memoryHigh = "40%";
+    trustedUsers = [
+      cfg.username
+      "@wheel"
+    ];
   };
 
   # ── Nix Configuration ───────────────────────────────────────
   nix = {
-    gc = {
-      automatic = mkDefault true;
-      dates = mkDefault "weekly";
-      options = mkDefault "--delete-older-than 7d";
-    };
-    # Store deduplication, moved off the interactive path. What it
-    # saves is not in question — a Nix store carries a great many
-    # byte-identical files across generations and packages, and no
-    # compression ratio touches a duplicate, so this and the btrfs
-    # zstd in storage.nix save different things and neither
-    # substitutes for the other. The question is only when it runs.
-    #
-    # auto-optimise-store (set here until now) ran it inline: every
-    # substituted path hashed and linked before nix would call the
-    # build done, while someone was waiting. On a machine whose whole
-    # design premise is that the pointer keeps moving, that is the one
-    # place it should not be. The timer does the same work under the
-    # same guards as everything else heavy here (see the service
-    # below), and gc.dates already established weekly as the cadence
-    # for store maintenance.
-    #
-    # The honest counter-argument, since it is a real one: inline
-    # optimisation hashes files it has just written, so they are still
-    # in page cache, whereas nix-store --optimise walks the whole store
-    # cold. This trades more total I/O for I/O that happens when nobody
-    # is typing. It also means the store runs un-deduplicated between
-    # passes, which on a 16 GB disk is worth watching — that is what
-    # the weekly cadence, rather than monthly, is for.
-    #
-    # NixOS's own unit is already scheduled the way this module would
-    # have scheduled it — Nice = 19, CPUSchedulingPolicy = idle,
-    # IOSchedulingClass = idle — and that last one is another thing the
-    # BFQ rule in storage.nix quietly switched on: the idle I/O class
-    # is honoured by BFQ and ignored by mq-deadline, so before that
-    # rule this timer's politest setting was decorative on every SSD
-    # machine. See services.nix-optimise below for the one piece of it
-    # that does have to change.
-    optimise = {
-      automatic = mkDefault true;
-      dates = mkDefault [ "weekly" ];
-    };
     settings = {
-      auto-optimise-store = mkDefault false;
       # Bound the local build fan-out. Both of these default to
       # "however many cores there are", which on the 2-core-plus-HT
       # parts this targets means nix may run 4 derivations at once,
@@ -113,11 +77,6 @@ in
       # reordering rather than a throttle: the parallelism moves inside
       # one derivation instead of across four.
       cores = mkDefault 0;
-      experimental-features = [
-        "nix-command"
-        "flakes"
-        "cgroups"
-      ];
       # Nix substitutes up to 16 paths at once by default: sixteen
       # concurrent downloads, each feeding a zstd decompression and a
       # write into the store. On four cores and 4 GB that is not
@@ -195,12 +154,6 @@ in
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       ]
       ++ optional cfg.features.binaryCache "nixos-nano-desktop.cachix.org-1:ZvNNRuQDTmjMUUdgjexTmgLrdsMP69DRTyPUkPgnKeY=";
-      trusted-users = [
-        "root"
-        cfg.username
-        "@wheel"
-      ];
-      use-cgroups = true;
       use-xdg-base-directories = true;
     };
   };
@@ -247,15 +200,8 @@ in
   systemd.services.nix-daemon.environment.TMPDIR = mkDefault "/var/tmp";
 
   systemd.services.nix-daemon.serviceConfig = {
-    # A ceiling nix reclaims against *inside its own cgroup*, page
-    # cache included — which is the whole point, since page cache is
-    # what it was taking. MemoryHigh throttles, it does not kill: a
-    # big build or a big download simply goes slower, and no
-    # derivation fails because of it. nix.settings.use-cgroups above
-    # puts each build in a child cgroup, so the ceiling covers builds
-    # and substitutions alike. 40% is ~1.5 GB here, comfortably above
-    # the 944 MB an ordinary large fetch peaked at.
-    MemoryHigh = mkDefault "40%";
+    # The ceiling itself is nixosCommon.nix.memoryHigh, above.
+    #
     # Interactive work wins the CPU when nix is busy.
     CPUWeight = mkDefault 50;
     # And the disk. This used to be pointless and is not any more: the
@@ -269,54 +215,7 @@ in
     # at halves nix's share of the disk, matching what CPUWeight does
     # to its share of the CPU.
     IOWeight = mkDefault 50;
-    # Backstop, deliberately scoped to this one unit. systemd-oomd is
-    # already running (NixOS enables it) but polices nothing by
-    # default: every slice ships ManagedOOM*=auto and `oomctl`
-    # reports zero monitored cgroups. Setting it here — rather than
-    # via systemd.oomd.enableUserSlices — is what makes it safe on
-    # this desktop, where labwc lives in the logind session scope and
-    # apps started from the panel inherit sfwbar's cgroup: policing
-    # the user slices would let oomd answer a nix storm by killing
-    # the panel, the editor, or the whole session. This way the only
-    # thing it can kill is the daemon that caused the pressure, and
-    # nix-daemon is socket-activated, so it comes straight back.
-    #
-    # The cost is real and worth stating: this can kill a legitimate
-    # local build of something enormous, which is why the threshold
-    # is 80% rather than oomd's 60% default. At 80% of wall-clock
-    # time stalled on memory for thirty seconds straight, the build
-    # was not going to finish in any useful time anyway, and the
-    # machine it is running on is unusable while it tries. The
-    # upgrade timer's Restart=on-failure picks it up again.
-    ManagedOOMMemoryPressure = mkDefault "kill";
-    ManagedOOMMemoryPressureLimit = mkDefault "80%";
   };
-
-  # The store optimiser (nix.optimise above), minus the one condition
-  # NixOS ships that does not survive contact with this target. Its
-  # unit carries ConditionACPower = true, which is a reasonable default
-  # for a desktop and a trap for a laptop: a machine that spends its
-  # week on battery has the timer fire, the condition fail, the run
-  # recorded as satisfied, and the store never deduplicated at all.
-  # Persistent = true does not rescue it either — that catches up runs
-  # missed while the machine was powered OFF, not runs skipped while it
-  # was powered by a battery. The failure is silent in both directions:
-  # nothing errors, and `systemctl status` reports success.
-  #
-  # Dropping the condition is safe precisely because of how the unit is
-  # otherwise scheduled: Nice = 19, idle CPU class, idle I/O class. It
-  # yields to everything, the desktop included, and now that
-  # storage.nix puts BFQ under every non-NVMe disk that idle I/O class
-  # is enforced rather than advisory. What it costs is some battery,
-  # once a week, on a machine idle enough for an idle-class job to get
-  # anywhere at all.
-  #
-  # mkForce, and it has to be: nix-optimise.nix sets the condition at
-  # normal priority, so mkDefault here loses silently — the option
-  # merges, the eval succeeds, and the pass still never runs. Which is
-  # this same failure arriving by a second route, and is why the eval
-  # test for this reads the value back rather than trusting the write.
-  systemd.services.nix-optimise.unitConfig.ConditionACPower = mkForce "";
 
   # ── nixpkgs ─────────────────────────────────────────────────
   nixpkgs.config = {
@@ -341,63 +240,19 @@ in
     config.safe.directory = [ "/etc/nixos" ];
   };
 
-  # ── Automatic background upgrades ───────────────────────────
-  # Daily (was hourly — a full flake eval transiently costs hundreds
-  # of MB, which matters on small-RAM machines): refresh the flake
-  # inputs and `nixos-rebuild switch` (via systemUpgradeScript). A
-  # root oneshot, gated only on network-online.target — there is no
-  # metered-connection check, because neither iwd nor networkd has the
-  # concept, so there is nothing to read. NixOS's own
-  # system.autoUpgrade stays
-  # off (below) — this timer is the mechanism, and features.autoUpgrade
-  # is the switch (the manual system-upgrade command always works).
-  # The switch this performs restarts the desktop shell — panel,
-  # notifications, background, clipboard watcher — so an unattended
-  # upgrade is visible as a panel that blinks and comes back current.
-  # It does not touch the compositor or anything the user has open:
-  # applications launched from the panel live in their own scopes under
-  # app.slice, and labwc is skipped outright. See modules/session.nix.
-  systemd.services.system-upgrade = mkIf cfg.features.autoUpgrade {
-    restartIfChanged = false;
-    unitConfig = {
-      Description = "Update flake inputs and switch NixOS configuration";
-      StartLimitIntervalSec = 300;
-      StartLimitBurst = 5;
-    };
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
-      Environment = "HOME=/root";
-      ExecStart = lib.getExe systemUpgradeScript;
-      Restart = "on-failure";
-      RestartSec = "120s";
-      # The same guards as nix-daemon, for the same reason and then
-      # some: this is the one thing on the machine that runs a full
-      # flake eval (hundreds of MB) and a rebuild unattended, on a
-      # timer, while someone is presumably in the middle of using the
-      # desktop. It should always be the process that yields. The
-      # eval and the rebuild driver run here; the fetching and
-      # building they trigger runs in nix-daemon, under its own
-      # ceiling. See "Resource guards" above.
-      MemoryHigh = mkDefault "25%";
-      CPUWeight = mkDefault 20;
-      IOWeight = mkDefault 20;
-      Nice = mkDefault 19;
-    };
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    path = with pkgs; [
-      nix
-      gitMinimal
-    ];
-  };
-
-  systemd.timers.system-upgrade = mkIf cfg.features.autoUpgrade {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "daily";
-      Persistent = true;
-      Unit = "system-upgrade.service";
-    };
+  # ── Upgrades ────────────────────────────────────────────────
+  # The `system-upgrade` command, always, and a daily run of it under
+  # features.autoUpgrade. There is no metered-connection check, because
+  # neither iwd nor networkd has the concept, so there is nothing to read.
+  #
+  # The switch restarts the desktop shell (panel, notifications, background,
+  # clipboard watcher), so an unattended upgrade is visible as a panel that
+  # blinks and comes back current. It does not touch the compositor or
+  # anything the user has open. See modules/session.nix.
+  nixosCommon.upgrade = {
+    enable = true;
+    automatic = cfg.features.autoUpgrade;
+    # Asks in the desktop session.
+    elevate = "pkexec";
   };
 }

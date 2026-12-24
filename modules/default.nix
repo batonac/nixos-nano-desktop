@@ -13,8 +13,7 @@
 #   hardware.nix      graphics + VA-API, bluetooth, scanners, power management
 #   networking.nix    iwd + systemd-networkd, avahi, firewall
 #   audio.nix         PipeWire, or apulse/pressureaudio when it is switched off
-#   nix.nix           nix settings, the resource guards, the upgrade script and
-#                     its timer
+#   nix.nix           nix settings, the resource guards, system-upgrade
 #   system.nix        console, locale, users, polkit, documentation
 #   desktop.nix       the /etc/xdg configuration files, session environment,
 #                     fonts and theme
@@ -22,13 +21,13 @@
 #   applications.nix  what is installed, and which application opens what
 #   services.nix      the remaining desktop daemons, each behind a feature flag
 #
-# ../pkgs holds the two derivations more than one module needs: the office
-# suite (applications.nix wants its packages and its MIME types) and the
-# system-upgrade script (applications.nix installs it, nix.nix times it).
+# ../pkgs holds the derivations more than one module needs. mDNS, most of the
+# Nix settings and system-upgrade are nixos-common's (nixosCommon.*).
 { inputs }:
 {
   imports = [
     inputs.disko.nixosModules.disko
+    inputs.nixos-common.nixosModules.default
 
     ./options.nix
 

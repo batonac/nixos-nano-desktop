@@ -26,6 +26,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-common = {
+      url = "github:Avunu/nixos-common/release";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-install-helper = {
       url = "github:Avunu/nixos-install-helper";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -4,19 +4,11 @@
 # of it, it is a few dozen lines of shell, and the GUI is what calls pkexec,
 # not what runs under it.
 #
-# Unlike ../system-upgrade.nix this does NOT re-exec itself through pkexec when
+# Unlike system-upgrade this does NOT re-exec itself through pkexec when
 # run unprivileged. The GUI already owns that step (it has to, so it can spawn
 # an authentication agent first), and a helper that silently escalates is a
 # helper whose callers stop thinking about whether they are root.
-{ lib, pkgs }:
-let
-  # The upgrade path is system-upgrade, unchanged — flake update, then rebuild
-  # only if the lock actually moved. Reused rather than reimplemented so there
-  # is one definition of what "update this machine" means, whether it came from
-  # the GUI, the terminal or the nightly timer in modules/nix.nix. Its own
-  # pkexec self-escalation is a no-op here: we are already root.
-  systemUpgradeScript = import ../system-upgrade.nix { inherit lib pkgs; };
-in
+{ pkgs }:
 pkgs.writeShellApplication {
   name = "nano-settings-helper";
   runtimeInputs = with pkgs; [
@@ -110,7 +102,14 @@ pkgs.writeShellApplication {
         ;;
 
       upgrade)
-        exec ${lib.getExe systemUpgradeScript}
+        # The installed command, so that "update this machine" means one thing
+        # from here, the terminal and the nightly timer (modules/nix.nix). By
+        # path: pkexec resets PATH. Its own escalation does nothing, as we are
+        # root already.
+        /run/current-system/sw/bin/system-upgrade
+        # What the switch cannot replace: the compositor and running programs.
+        echo
+        echo "Anything you have open keeps its current version until you log out."
         ;;
 
       rollback)

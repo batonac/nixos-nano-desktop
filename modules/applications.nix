@@ -8,10 +8,6 @@ with lib;
 let
   cfg = config.nanoDesktop;
 
-  # Always installed for manual runs; the automatic timer is gated by
-  # features.autoUpgrade (see nix.nix, which owns both).
-  systemUpgradeScript = import ../pkgs/system-upgrade.nix { inherit lib pkgs; };
-
   accents = import ../pkgs/accent.nix { inherit lib; };
 
   # adw-gtk3, with nanoDesktop.accentColor in it.
@@ -1013,11 +1009,6 @@ in
       # this menu; without it the dialog lists nothing. Selected via
       # XDG_MENU_PREFIX = "lxde-" (see sessionVariables).
       lxmenu-data
-
-      # ── Upgrade script ──
-      # Always installed for manual runs; the automatic timer is
-      # gated by features.autoUpgrade.
-      systemUpgradeScript
     ]
     # Clipboard history (Super+V) + unicode/emoji picker (Super+.).
     # cliphist owns the on-disk history and is driven by the
