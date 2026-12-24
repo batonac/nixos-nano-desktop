@@ -135,22 +135,11 @@ in
   # option for why a resident daemon that multicasts on a timer to
   # solve a problem that occurs twice in a machine's life did not earn
   # its place here. What follows applies when it is switched back on.
-  services.avahi = {
-    enable = mkDefault cfg.features.networkDiscovery;
-    nssmdns4 = mkDefault true;
-    nssmdns6 = mkDefault true;
-    # Resolve, don't advertise. Everything this desktop actually
-    # wants from mDNS is on the query side: .local name resolution
-    # (nssmdns above) and the printer/scanner browsing that
-    # system-config-printer and sane-airscan do at add time.
-    # Publishing is the other direction — announcing this host and
-    # its addresses to the segment — which nothing here consumes,
-    # and which costs periodic multicast on an otherwise idle wifi
-    # link (radio wakeups on battery) plus a standing description of
-    # the machine to anyone on the network. Flip publish.enable back
-    # on for a workstation that other hosts need to find by name.
-    settings.publish.disable-publishing = mkDefault true;
-  };
+  # Resolve, don't advertise: everything this desktop wants from mDNS is
+  # on the query side (.local names, and the printer and scanner browsing
+  # at add time). Set nixosCommon.mdns.publish on a workstation that other
+  # hosts need to find by name.
+  nixosCommon.mdns.enable = cfg.features.networkDiscovery;
 
   # No SSH server, and no options to turn one on. This is a
   # single-user micro desktop sitting in front of a person, not a

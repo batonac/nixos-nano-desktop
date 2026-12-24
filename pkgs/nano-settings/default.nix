@@ -196,7 +196,7 @@ pkgs.stdenv.mkDerivation {
 
   passthru = {
     inherit schema palette desktopItem;
-    helper = import ./helper.nix { inherit lib pkgs; };
+    helper = import ./helper.nix { inherit pkgs; };
     # `nix build .#nano-settings-tests`. Not a check phase here on purpose —
     # see the head of ./tests.nix for why an X server does not belong in the
     # build closure of every machine this desktop installs.
