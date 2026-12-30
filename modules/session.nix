@@ -52,7 +52,14 @@ let
     if [ -r /etc/set-environment ]; then
       . /etc/set-environment
     fi
-    ${pkgs.labwc}/bin/labwc -C /etc/xdg/labwc \
+    # pam_systemd gives a seat session CAP_WAKE_ALARM as an ambient
+    # capability, which every child of labwc would inherit. bubblewrap
+    # refuses to start with any capability ("Unexpected capabilities but
+    # not setuid"), which breaks GNOME's sandboxed thumbnailers, so drop
+    # it here. setpriv execs labwc, so the pkill in ExecReload still
+    # finds it by name.
+    ${pkgs.util-linux}/bin/setpriv --inh-caps=-wake_alarm --ambient-caps=-wake_alarm \
+      ${pkgs.labwc}/bin/labwc -C /etc/xdg/labwc \
       -s "/run/current-system/sw/bin/systemctl --user start nano-session.target"
     ${pkgs.systemd}/bin/systemctl --user stop graphical-session.target
   '';
