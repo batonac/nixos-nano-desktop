@@ -1011,6 +1011,9 @@ in
       nano-clipboard
       nano-unicode
     ]
+    # Nautilus draws image thumbnails itself but hands video to an
+    # external thumbnailer, and nothing else installed provides one.
+    ++ optionals cfg.features.thumbnails [ ffmpegthumbnailer ]
     # Printer configuration UI
     ++ optionals cfg.features.printing [ system-config-printer ]
     # Full GUI mixer — only useful with a running audio server.
