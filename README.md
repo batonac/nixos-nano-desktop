@@ -16,7 +16,7 @@ It runs fine on current hardware too. It is simply built as though it will not g
 | Login / lock | gtklock — the password prompt at boot, and Super+L |
 | Notifications | mako, with a volume + brightness OSD |
 | Browser / editor | Firefox, GNOME Text Editor |
-| Files | Nautilus, Xarchiver |
+| Files | Nautilus |
 | Media / documents | Clapper, gThumb, Papers |
 | Office | LibreOffice, or AbiWord + Gnumeric, or nothing — see officeSuite |
 | Networking | iwd + systemd-networkd (no NetworkManager), iwgtk for the awkward cases |

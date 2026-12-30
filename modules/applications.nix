@@ -504,7 +504,7 @@ let
       "$dst/symbolic/status/system-suspend-symbolic.svg"
 
     # ── Applications answered with generic art ──────────────────
-    # Three programs whose own icon is the wrong icon here, replaced by
+    # Two programs whose own icon is the wrong icon here, replaced by
     # naming them in the theme: the theme is consulted before the .desktop
     # file's Icon= key can send anyone to hicolor, so one entry per name
     # covers the application menu, the taskbar and the fuzzel launcher at
@@ -518,8 +518,6 @@ let
     #                on this desktop where a generic name (the calculator
     #                everyone recognises) is more informative than the
     #                brand.
-    #   xarchiver  — likewise; the package-x-generic parcel is what the
-    #                rest of this desktop already uses for an archive.
     #
     # Both halves are installed for each: the recoloured copy under the
     # plain name, which is what everything here actually asks for, and the
@@ -529,8 +527,7 @@ let
     # grey.
     for entry in \
       "iwgtk:devices/network-wireless-symbolic.svg" \
-      "galculator:legacy/accessories-calculator-symbolic.svg" \
-      "xarchiver:mimetypes/package-x-generic-symbolic.svg"
+      "galculator:legacy/accessories-calculator-symbolic.svg"
     do
       name=''${entry%%:*}
       art="$adw/symbolic/''${entry#*:}"
@@ -614,9 +611,9 @@ let
   '';
 
   # ── Application entries this desktop owns ───────────────────
-  # Eight .desktop files that packages we do want install alongside what
-  # we want. Four are hidden, because they only make the application menu
-  # harder to read; four are rewritten to say what the program is rather
+  # Six .desktop files that packages we do want install alongside what
+  # we want. Three are hidden, because they only make the application menu
+  # harder to read; three are rewritten to say what the program is rather
   # than what it is called. There is no build-time switch for any of
   # them, so both happen after the fact.
   #
@@ -657,17 +654,6 @@ let
         # the menu, two of which do nothing useful started from a menu.
         "footclient.desktop"
         "foot-server.desktop"
-        # "Desktop Preferences" — wallpaper and icon-view settings for a
-        # desktop PCManFM is not drawing. Nothing here runs `pcmanfm
-        # --desktop`: the background is swaybg's (see session.nix) and
-        # nanoDesktop.backgroundColor / backgroundImage is where it is
-        # set from. The dialog opens, and every control in it is inert.
-        #
-        # It is the one entry in this list that says where it does not
-        # belong and is still wrong here — NotShowIn=GNOME;XFCE;KDE;MATE
-        # names the four desktops that draw their own background and
-        # misses ours, which does too.
-        "pcmanfm-desktop-pref.desktop"
       ]
       ++ optional cfg.features.printing "cups.desktop";
     in
@@ -684,14 +670,13 @@ let
           > "$out/share/applications/$entry"
       done
 
-      # ── Five entries named for what they are ───────────────────
-      # The five below are renamed for one reason: this menu is read by
-      # someone looking for a capability, not for a project. "PCMan File
-      # Manager", "iwgtk", "Foot", "Galculator" and "Xarchiver" file the
-      # file manager under P, the wifi tool under I, the terminal under F
-      # and two more under G and X, in a menu sorted and displayed by that
-      # key, next to entries that already read Document Viewer, Task
-      # Manager and System Settings.
+      # ── Three entries named for what they are ──────────────────
+      # The three below are renamed for one reason: this menu is read by
+      # someone looking for a capability, not for a project. "iwgtk",
+      # "Foot" and "Galculator" file the wifi tool under I, the terminal
+      # under F and the calculator under G, in a menu sorted and displayed
+      # by that key, next to entries that already read Document Viewer,
+      # Task Manager and System Settings.
       #
       # Each is derived from the packaged entry and rewritten in place, so
       # everything else the file says — Exec, MimeType, Categories, the
@@ -718,17 +703,6 @@ let
         else
           printf 'Keywords=%s\n' "$2" >> "$1"
         fi
-      }
-
-      # Rename by promoting GenericName, for the two entries that carry a
-      # translated one. Dropping the branded Name keys and moving
-      # GenericName up gives the right name in every language the file
-      # already knew, where an English string spliced over Name alone
-      # would have left "PCMan Dateimanager" behind in German.
-      promote() { # promote <packaged entry> <destination>
-        sed -e '/^Name\(\[[^]]*\]\)\{0,1\}=/d' \
-            -e 's/^GenericName/Name/' \
-            "$1" > "$2"
       }
 
       # ── iwgtk ──────────────────────────────────────────────────
@@ -790,38 +764,49 @@ let
         "$entry" > "$out/share/applications/galculator.desktop"
       keywords "$out/share/applications/galculator.desktop" \
         'galculator;calculator;calculate;maths;arithmetic;scientific;'
-
-      # ── xarchiver ──────────────────────────────────────────────
-      # A promotion, off GenericName=Archive manager in 50 languages,
-      # followed by one capital: upstream writes the generic name in
-      # sentence case, and every other entry in this menu is title case.
-      # The fix keys on the value rather than the C-locale line so that
-      # en_GB, which carries the identical English string, moves with it.
-      #
-      # And out of Accessories into System Tools. sfwbar's appmenu walks
-      # Categories left to right and takes the first that names a top-level
-      # menu (app_menu_cat_lookup, modules/appmenu.c), where System is
-      # "System Tools" and Utility is "Accessories" — so Utility is
-      # replaced rather than merely reordered. Reordering would have moved
-      # it here and left it in both places in any menu that reads
-      # Categories as the unordered set the spec says it is, which is what
-      # lxmenu-data hands PCManFM's "Open With" list. Archiving and
-      # Compression stay: they are additional categories, they place
-      # nothing on their own, and they are the accurate part.
-      #
-      # desktop-file-validate emits a hint about that pair — it suggests
-      # Utility as their related main category, which is the line we just
-      # removed. It is a hint and not a warning, the file still validates,
-      # and taking its advice would undo the move.
-      entry=${pkgs.xarchiver}/share/applications/xarchiver.desktop
-      grep -q '^GenericName=Archive manager$' "$entry"
-      grep -q '^Categories=GTK;Utility;Archiving;Compression;$' "$entry"
-      promote "$entry" "$out/share/applications/xarchiver.desktop"
-      sed -i -e 's/=Archive manager$/=Archive Manager/' \
-             -e 's/^Categories=GTK;Utility;/Categories=GTK;System;/' \
-        "$out/share/applications/xarchiver.desktop"
-      keywords "$out/share/applications/xarchiver.desktop" 'xarchiver;'
     '';
+
+  # Nautilus, with the colour scheme and accent put back.
+  #
+  # Nautilus 51 calls g_unsetenv("ADW_DISABLE_PORTAL") in
+  # nautilus_application_startup (src/nautilus-application.c), as a
+  # workaround for a libgxdp bug. That is the one variable this desktop
+  # relies on (see sessionVariables in desktop.nix): libadwaita only reads
+  # the dconf color-scheme and accent-color keys when it is set, and with
+  # features.desktopPortal off there is no portal to answer instead. So
+  # every other libadwaita app is dark and accented, and Nautilus alone
+  # comes up light with the default blue — the variable is in its
+  # environment when it starts and gone before libadwaita looks.
+  #
+  # ADW_DEBUG_COLOR_SCHEME and ADW_DEBUG_ACCENT_COLOR are libadwaita's own
+  # overrides. Nautilus does not touch them, and set on this one program
+  # they cost nothing and leave every other app reading the locked dconf
+  # profile as before. They are named debug, so if a libadwaita release
+  # drops them this is the line that stops working — the fix then is
+  # features.desktopPortal, which is what Nautilus expects anyway.
+  #
+  # The D-Bus service files are rewritten as well. Both hardcode the
+  # unwrapped store path in Exec=, and the Nautilus that is already
+  # running at login is the one the bus starts (for the FileManager1
+  # interface and for auto-mounted media), so without this the wrapper
+  # would only apply to windows opened from the launcher.
+  nanoNautilus = pkgs.symlinkJoin {
+    name = "nautilus-${pkgs.nautilus.version}-nano";
+    paths = [ pkgs.nautilus ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/nautilus \
+        --set ADW_DEBUG_COLOR_SCHEME prefer-dark \
+        --set ADW_DEBUG_ACCENT_COLOR ${cfg.accentColor}
+      for f in ${pkgs.nautilus}/share/dbus-1/services/*.service; do
+        rm "$out/share/dbus-1/services/$(basename "$f")"
+        substitute "$f" "$out/share/dbus-1/services/$(basename "$f")" \
+          --replace-fail ${pkgs.nautilus} $out
+      done
+    '';
+    meta.mainProgram = "nautilus";
+  };
+
 in
 {
   # ── Overlays ────────────────────────────────────────────────
@@ -903,8 +888,7 @@ in
       gnome-text-editor
 
       # ── File management ──
-      nautilus
-      xarchiver
+      (lib.hiPrio nanoNautilus)
       file
 
       # ── Media / images / documents ──
@@ -933,7 +917,7 @@ in
       wl-clipboard
       nano-screenshot
 
-      # Four .desktop files hidden from the application menu, and four
+      # Three .desktop files hidden from the application menu, and three
       # rewritten — see nanoDesktopEntries above for what and why.
       nanoDesktopEntries
 
@@ -1214,17 +1198,17 @@ in
       "application/x-cbz" = "org.gnome.Papers.desktop";
       "application/x-cb7" = "org.gnome.Papers.desktop";
       "application/x-cbt" = "org.gnome.Papers.desktop";
-      # Archives → Xarchiver
-      "application/zip" = "xarchiver.desktop";
-      "application/x-tar" = "xarchiver.desktop";
-      "application/x-7z-compressed" = "xarchiver.desktop";
-      "application/vnd.rar" = "xarchiver.desktop";
-      "application/x-rar" = "xarchiver.desktop";
-      "application/gzip" = "xarchiver.desktop";
-      "application/x-bzip2" = "xarchiver.desktop";
-      "application/x-bzip-compressed-tar" = "xarchiver.desktop";
-      "application/x-compressed-tar" = "xarchiver.desktop";
-      "application/x-xz" = "xarchiver.desktop";
+      # Archives → Files (Nautilus extracts and compresses natively)
+      "application/zip" = "org.gnome.Nautilus.desktop";
+      "application/x-tar" = "org.gnome.Nautilus.desktop";
+      "application/x-7z-compressed" = "org.gnome.Nautilus.desktop";
+      "application/vnd.rar" = "org.gnome.Nautilus.desktop";
+      "application/x-rar" = "org.gnome.Nautilus.desktop";
+      "application/gzip" = "org.gnome.Nautilus.desktop";
+      "application/x-bzip2" = "org.gnome.Nautilus.desktop";
+      "application/x-bzip-compressed-tar" = "org.gnome.Nautilus.desktop";
+      "application/x-compressed-tar" = "org.gnome.Nautilus.desktop";
+      "application/x-xz" = "org.gnome.Nautilus.desktop";
       # Directories → Files
       "inode/directory" = "org.gnome.Nautilus.desktop";
     }
