@@ -41,10 +41,24 @@ in
     # See "Resource guards" below. 40% is ~1.5 GB on the 4 GB machine this was
     # measured on, comfortably above the 944 MB a large fetch peaked at.
     memoryHigh = "40%";
+    background = true;
     trustedUsers = [
       cfg.username
       "@wheel"
     ];
+  };
+
+  # ── NixOS defaults this desktop never uses ──────────────────
+  # Documentation, logrotate (an hourly timer for two login records that
+  # take years to fill), mdadm, and filesystems that are not mounted. A
+  # host turns one back on with the plain NixOS option.
+  nixosCommon.slim = {
+    enable = true;
+    # Kept: perl, rsync and strace, and the locales NixOS builds.
+    defaultPackages = false;
+    locales = false;
+    # services.nix caps the journal, or turns it off.
+    journalMaxUse = null;
   };
 
   # ── Nix Configuration ───────────────────────────────────────
@@ -105,7 +119,7 @@ in
       # thrashing measured under "Resource guards" below.
       #
       # When it hits, and when it does not. /etc/nixos on an installed
-      # machine is the small flake nixos-install-helper synthesizes: it
+      # machine is the small flake nixos-common synthesizes: it
       # tracks this repository AND has its own nixpkgs input pinned to
       # nixos-unstable, so `system-upgrade`'s `nix flake update` resolves
       # nixpkgs to whatever HEAD is at that moment, independently of the
@@ -154,6 +168,12 @@ in
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       ]
       ++ optional cfg.features.binaryCache "nixos-nano-desktop.cachix.org-1:ZvNNRuQDTmjMUUdgjexTmgLrdsMP69DRTyPUkPgnKeY=";
+      # Determinate Nix is not in cache.nixos.org: without its cache, a machine that moves to it
+      # compiles it. Once there, its daemon adds the cache by itself.
+      extra-substituters = [ "https://install.determinate.systems" ];
+      extra-trusted-public-keys = [
+        "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
+      ];
       use-xdg-base-directories = true;
     };
   };
@@ -184,38 +204,13 @@ in
   # where MemoryLow keeps reclaim off the compositor's pages — the
   # thing that was actually being evicted in the measurement above.
 
-  # Build scratch off the tmpfs. /tmp is tmpfs at 50% of RAM
-  # (boot.tmp in boot.nix) and nix unpacks sources into TMPDIR, so
-  # every large build spends real memory on files it is about to
-  # compile and throw away — on the machine least able to lend it.
-  #
-  # The cgroup makes this worse rather than better, which is the part
-  # worth spelling out: tmpfs pages are charged to whoever allocated
-  # them, so a build's scratch counts against nix-daemon's MemoryHigh
-  # below, and reclaiming it pushes the scratch into zram. The result
-  # is source trees being lz4-compressed into RAM by one part of the
-  # system while another part is standing by to zstd-compress them onto
-  # a disk that has room. /var/tmp is on the btrfs root, where the
-  # compression is already paid for and the space is not RAM.
-  systemd.services.nix-daemon.environment.TMPDIR = mkDefault "/var/tmp";
-
-  systemd.services.nix-daemon.serviceConfig = {
-    # The ceiling itself is nixosCommon.nix.memoryHigh, above.
-    #
-    # Interactive work wins the CPU when nix is busy.
-    CPUWeight = mkDefault 50;
-    # And the disk. This used to be pointless and is not any more: the
-    # note in storage.nix explaining that io.weight is a no-op under
-    # mq-deadline was correct for every machine except the ones with a
-    # platter, because only BFQ implements it — and until the rule
-    # added there, only the platter got BFQ. Now that every non-NVMe
-    # device does, the guard this section wanted from the beginning is
-    # available, and MemoryHigh no longer has to carry the whole
-    # argument alone. 50 against the default 100 everything else runs
-    # at halves nix's share of the disk, matching what CPUWeight does
-    # to its share of the CPU.
-    IOWeight = mkDefault 50;
-  };
+  # The ceiling is nixosCommon.nix.memoryHigh, above. `background` is the
+  # rest: half the usual share of the CPU, and of the disk where BFQ runs
+  # (every non-NVMe device, see storage.nix), and build scratch in
+  # /var/tmp. That last one goes together with the ceiling: /tmp is a
+  # tmpfs (boot.nix), its pages are charged to whoever wrote them, and
+  # reclaiming them would compress source trees into zram while the btrfs
+  # root stands by with room for them.
 
   # ── nixpkgs ─────────────────────────────────────────────────
   nixpkgs.config = {

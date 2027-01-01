@@ -1,5 +1,5 @@
 # Every nanoDesktop.* option. Kept in one file because the installer
-# (nixos-install-helper, see flake.nix) derives its whole menu from this
+# (nixos-common, see flake.nix) derives its whole menu from this
 # schema, so this is also the user-facing documentation of the desktop.
 #
 # These descriptions are read by people, in the settings app, which wraps
@@ -577,7 +577,7 @@ in
         Office suite to install, and the suite the document MIME types
         are pointed at. An enum rather than a feature-flag bool because
         the choice is three-way, and because the installer builds its
-        menu out of these options (see the nixos-install-helper call in
+        menu out of these options (see the nixos-common call in
         flake.nix) — where an enum becomes a pick-list, like bootMode.
 
         - "libreoffice": libreoffice-stable, the whole suite (Writer,

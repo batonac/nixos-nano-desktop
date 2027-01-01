@@ -329,7 +329,7 @@ in
     };
 
   # ── Boot straight to labwc on tty1 ──────────────────────────
-  # A dedicated systemd service (modelled on nixos-install-helper's
+  # A dedicated systemd service (modelled on nixos-common's
   # install service + NixOS's own services.cage) in place of getty +
   # login-shell autostart: findable (`systemctl status nano-desktop`),
   # journal-logged, with proper process/lifecycle management. It claims

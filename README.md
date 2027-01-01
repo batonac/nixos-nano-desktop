@@ -29,7 +29,7 @@ Storage is btrfs with zstd compression on the root, sized and tuned by `diskType
 
 ## Install
 
-The installer is derived from the module's own options — the menu you see is `nanoDesktop.*`, so it can never drift from what the desktop actually accepts. It comes from [nixos-install-helper](https://github.com/Avunu/nixos-install-helper).
+The installer is derived from the module's own options — the menu you see is `nanoDesktop.*`, so it can never drift from what the desktop actually accepts. It comes from [nixos-common](https://github.com/Avunu/nixos-common).
 
 ```sh
 nix run github:batonac/nixos-nano-desktop     # wizard, straight from the flake

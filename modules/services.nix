@@ -37,24 +37,6 @@ in
       enable = mkDefault cfg.features.virtualFilesystems;
       package = mkDefault pkgs.gnome.gvfs;
     };
-    # An hourly timer, on a machine engineered down to almost no
-    # periodic wakeups, rotating two files it will never rotate.
-    #
-    # NixOS enables logrotate by default and ships it a generated
-    # config, and on this system that config has exactly two stanzas in
-    # it: /var/log/btmp and /var/log/wtmp, both "monthly", both
-    # "minsize 1M". Nothing else here writes to /var/log at all —
-    # journald keeps its own directory and does its own rotation
-    # (SystemMaxUse below), there is no syslog, no web server, no
-    # cron. So the timer fires every hour, forever, to stat two login
-    # records that on a single-user laptop take years to reach a
-    # megabyte, and then does nothing.
-    #
-    # The same unit also costs a checkconf at every boot and at every
-    # nixos-rebuild switch. Off is the honest setting; a host that adds
-    # something which genuinely writes to /var/log should set
-    # services.logrotate.enable = true and get the timer back with it.
-    logrotate.enable = mkDefault false;
     # Bound the journal. journald's default SystemMaxUse is 10% of the
     # filesystem (up to 4 GB), which is the single largest resource
     # this desktop consumes on a small disk — measured at 256 MB of
