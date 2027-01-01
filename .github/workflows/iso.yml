@@ -2,7 +2,7 @@
 # publishes the guided ISO as the rolling `latest` GitHub Release the website
 # links to. Weekly and on demand, never on a pull request — and that is the
 # accepted gap in the auto-merge policy, stated where it lives: a
-# nixos-install-helper or nixpkgs bump that breaks the INSTALLER rather than
+# nixos-common or nixpkgs bump that breaks the INSTALLER rather than
 # the installed system is first noticed here, after it has merged, rather
 # than by the pull request that merged it. ci.yml evaluates installTemplate
 # (what the guided ISO bakes) on every pull request, which catches most of
@@ -27,7 +27,7 @@
 #
 # Pull-only against the binary cache, on purpose. An ISO is a single NAR
 # that no machine ever substitutes — the installer ISO forbids substituters
-# outright (nixos-install-helper, lib/mk-installer-iso.nix: a guaranteed-
+# outright (nixos-common, installer/lib/mk-installer-iso.nix: a guaranteed-
 # offline appliance fails fast on a missing path instead of hanging on a
 # fetch), and the way anyone gets an ISO is a download. Two of them would be
 # most of the entire 5 GB budget in exchange for nothing. What this job takes

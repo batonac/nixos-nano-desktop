@@ -24,14 +24,6 @@ in
   # a package in the closure.
   console.keyMap = mkDefault "us";
 
-  # ── Documentation ───────────────────────────────────────────
-  documentation = {
-    enable = mkDefault false;
-    doc.enable = mkDefault false;
-    man.enable = mkDefault false;
-    nixos.enable = mkDefault false;
-  };
-
   # ── Environment ─────────────────────────────────────────────
   environment.shells = with pkgs; [ bash ];
 

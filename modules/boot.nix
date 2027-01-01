@@ -181,26 +181,6 @@ in
       })
       ({ timeout = mkDefault 2; })
     ];
-    # The root filesystem in use is added to this set automatically —
-    # nixpkgs derives it from `fileSystems` at normal priority, which
-    # would quietly override an mkDefault false here — so btrfs would
-    # arrive on its own regardless, and is stated only to say what
-    # this system mounts. The false entries are the point: they keep
-    # drivers, initrd modules and userspace tools off a machine that
-    # will never mount one. f2fs and XFS are named explicitly because
-    # this module used to install one or the other, and a leftover
-    # f2fs-tools closure is exactly the kind of thing that survives a
-    # refactor unnoticed. ext3 is covered by the ext4 driver either
-    # way, and ext4 itself stays because legacy boot puts /boot on it.
-    supportedFilesystems = {
-      btrfs = mkDefault true;
-      ext3 = mkDefault false;
-      f2fs = mkDefault false;
-      ntfs3 = mkDefault false;
-      xfs = mkDefault false;
-      zfs = mkDefault false;
-    };
-    swraid.enable = mkDefault false;
     tmp = {
       useTmpfs = mkDefault true;
       tmpfsSize = mkDefault "50%";

@@ -36,7 +36,7 @@ updates:
   # ── Nix flake inputs ─────────────────────────────────────────────────────
   #
   # Reads flake.nix AND flake.lock (both required) and updates ROOT-level
-  # inputs only; the three here are nixpkgs, disko and nixos-install-helper,
+  # inputs only; the three here are nixpkgs, disko and nixos-common,
   # and the latter two `follows` nixpkgs, so this is in practice "move the
   # nixpkgs pin and the two projects that ride on it". Grouped, because
   # ungrouped it is three pull requests and three full system builds for what
@@ -63,7 +63,7 @@ updates:
   #
   # Version updates only: Dependabot has no security-update feed for Nix. And
   # the accepted gap, stated: the ISOs and the offline-install VM tests are
-  # not built on pull requests (see ci.yml), so an install-helper bump that
+  # not built on pull requests (see ci.yml), so a nixos-common bump that
   # breaks the installer is first noticed by the scheduled iso.yml run rather
   # than by the pull request that merged it.
   - package-ecosystem: "nix"

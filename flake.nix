@@ -14,9 +14,14 @@
   # friction is the correct amount for "this flake would like to add a party
   # who can sign store paths". Same key as modules/nix.nix; keep them equal.
   nixConfig = {
-    extra-substituters = [ "https://nixos-nano-desktop.cachix.org" ];
+    extra-substituters = [
+      "https://nixos-nano-desktop.cachix.org"
+      # Determinate Nix, which cache.nixos.org does not have.
+      "https://install.determinate.systems"
+    ];
     extra-trusted-public-keys = [
       "nixos-nano-desktop.cachix.org-1:ZvNNRuQDTmjMUUdgjexTmgLrdsMP69DRTyPUkPgnKeY="
+      "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
     ];
   };
 
@@ -26,12 +31,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # The shared system modules (nixosCommon.*) and the installer.
     nixos-common = {
       url = "github:Avunu/nixos-common/release";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nixos-install-helper = {
-      url = "github:Avunu/nixos-install-helper";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.disko.follows = "disko";
     };
@@ -56,7 +58,7 @@
       # Public-facing installer: derives its menu from nanoDesktop.* and ships
       # unattended / guided ISOs plus a nixos-anywhere deploy. The whole
       # installer surface is this one call.
-      ih = inputs.nixos-install-helper.lib.mkProject {
+      ih = inputs.nixos-common.lib.mkProject {
         inherit nixpkgs system self;
         installModules = [ self.nixosModules.nanoDesktop ];
         optionRoots = [ "nanoDesktop" ];
@@ -111,7 +113,7 @@
       # modules/default.nix for the map of which file holds what.
       nixosModules.nanoDesktop = import ./modules { inherit inputs; };
 
-      # ── Installer (via nixos-install-helper) ─────────────────────────────────
+      # ── Installer (nixos-common's lib.mkProject) ─────────────────────────────────
       # install / installTemplate systems, the unattended + guided ISOs, and the
       # configure / install / deploy apps — all derived from nanoDesktop.*.
       nixosConfigurations = ih.nixosConfigurations;
